@@ -10,6 +10,9 @@ let gedosatoPath: string;
 
 function getLocation(): Promise<string> {
   try {
+    if (!winapi) {
+      throw new Error('winapi not available on this platform');
+    }
     const instPath = winapi.RegGetValue(
       'HKEY_LOCAL_MACHINE',
       'Software\\Wow6432Node\\Durante\\GeDoSaTo',
@@ -61,9 +64,9 @@ function install(files: string[],
                  progressDelegate: types.ProgressDelegate): Promise<types.IInstallResult> {
   const basePath = path.dirname(files.find(isTexture));
   const instructions: types.IInstruction[] = files
-      .filter(filePath => !filePath.endsWith(path.sep)
+    .filter(filePath => !filePath.endsWith(path.sep)
                           && ((basePath === '.') || filePath.startsWith(basePath + path.sep)))
-          .map(filePath => makeCopy(basePath, filePath));
+    .map(filePath => makeCopy(basePath, filePath));
 
   return Promise.resolve({ instructions });
 }
@@ -82,8 +85,8 @@ function init(context: types.IExtensionContext) {
   };
 
   const testGeDoSaTo = (instructions: types.IInstruction[]) => Promise.resolve(
-      allTextures(instructions.filter(instruction => instruction.type === 'copy')
-                 .map(instruction => instruction.destination)));
+    allTextures(instructions.filter(instruction => instruction.type === 'copy')
+      .map(instruction => instruction.destination)));
 
   context.registerModType('gedosato', 50, isSupported, getOutputPath, testGeDoSaTo as any);
   context.registerInstaller('gedosato', 50, testSupported as any, install as any);
@@ -99,9 +102,9 @@ function init(context: types.IExtensionContext) {
       { label: 'Cancel', default: true },
       { label: 'Ignore' },
     ]))
-    .then(result => result.action === 'Ignore'
-      ? Promise.resolve(true)
-      : Promise.reject(new util.UserCanceled()));
+      .then(result => result.action === 'Ignore'
+        ? Promise.resolve(true)
+        : Promise.reject(new util.UserCanceled()));
   };
 
   context.once(() => {
